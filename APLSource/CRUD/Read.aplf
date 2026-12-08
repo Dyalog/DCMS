@@ -56,14 +56,12 @@
 
  fields←idx⊃GBL.columns
  id←req.PathParams ⎕VGET⊂('id' '')
- (pg ppg)←2⊃∘⎕VFI¨req.QueryParams ⎕VGET('page' '1')('per_page' '20')
- (pg ppg)←⊃¨(pg,1)(ppg,20)   ⍝ ?page= / ?per_page= with no value take the defaults
 
  :Hold 'SQL.db'
      :If 0=≢id
         ⍝ return whole table
          data←##.SQL.Select(table:table ⋄ columns:fields)
-         r←(('crud/',table)pg ppg)##.QUERY.(Paginate∘Table2JSON)fields⍪data
+         r←(('crud/',table) req.QueryParams)##.QUERY.(Paginate∘Table2JSON)fields⍪data
      :ElseIf ∨/~id∊⎕D
          ⎕SIGNAL⊂('EN' 400)('Vendor' 'DCMS')('Message' 'ID must be a positive integer.')
      :Else
