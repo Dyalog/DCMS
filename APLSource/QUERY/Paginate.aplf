@@ -1,5 +1,17 @@
  response←args Paginate results;ComputeLinksPageNumbers;Link;_;cp;cpl;cu;ep;fp;fpl;fu;hc;hf;ip;ipl;iu;la;ll;lnkp;lp;lu;n;nl;nu;null;pg;pl;ppg;pu;url
- (ep pg ppg)←args   ⍝ (URL endpoint)(current_page)(per_page)
+ ;MakeParamsString;fixed_params
+ (ep params)←args
+ (pg ppg)←2⊃∘⎕VFI¨params ⎕VGET('page' '1')('per_page' '20')
+ (pg ppg)←⊃¨(pg,1)(ppg,20)   ⍝ ?page= / ?per_page= with no value take the defaults
+ MakeParamsString←{
+    ⍝ ←: URL query parameter string from Jarvis QueryParams namespace
+    ⍝ ⍺: names to exclude
+    ⍝ ⍵: QueryParams namespace
+    names←(⍵.⎕NL¯2)~⍺
+    values←⍵ ⎕VGET names
+    ⊃,/names{'&',⍺,'=',⍕⍵}¨values
+ }
+ fixed_params←'page' 'per_page' MakeParamsString params
  :If 0∊⍴ppg ⋄ response←results ⋄ :Return ⋄ :EndIf        ⍝ No pagination, return response unchanged
  pg←1⌈⊃pg        ⍝ Default first page if not specified in ?page= parameter
  :If (1>pg)∨pg≠⌊pg
@@ -33,9 +45,9 @@
  (hc hf)←0<≢¨cp fp                                            ⍝ has current, has final
  lnkp←(pg-1),ip,(hc/null),cp,(hf/null),fp,pg+1                  ⍝ Link page numbers
  (ipl cpl fpl)←⍕¨¨ip cp fp                                    ⍝ Link page labels
- url←#.DCMS.url,'/',ep,'?per_page=',(⍕ppg),'&page='   ⍝ Base URL
- pu←{pg=1:⊂⊂'null' ⋄ url,⍕pg-1}⍬                              ⍝ Previous URL
- nu←{pg=lp:⊂⊂'null' ⋄ url,⍕pg+1}⍬                             ⍝ Next URL
+ url←#.DCMS.url,'/',ep,'?per_page=',(⍕ppg),'&page=',fixed_params   ⍝ Base URL
+ pu←{pg=1:⊂⊂'null' ⋄ url,⍕pg-1}⍬                                   ⍝ Previous URL
+ nu←{pg=lp:⊂⊂'null' ⋄ url,⍕pg+1}⍬                                  ⍝ Next URL
  (iu cu fu)←url∘,¨¨ipl cpl fpl
  lu←pu _ iu,(hc/null),cu,(hf/null),fu _ nu                    ⍝ Link URLs
  ((0≡¨lu)/lu)←⊂⊂'null'

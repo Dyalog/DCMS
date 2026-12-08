@@ -62,7 +62,7 @@
  :EndIf
 
  ##.##.Log'[REQ] GET /videos ',1 ⎕JSON req.QueryParams
- 
+
  Q←req.QueryParams∘⎕VGET
 
 ⍝ Validate query parameters that can 400 before the cache control check. A 304 stands in for a 200 so malformed requests must fail first.
@@ -122,5 +122,5 @@
  :EndSelect
 
 ⍝ Paginate row ordinals, then convert only this page to JSON
- res←('videos'pg ppg)##.Paginate ⍳≢rows
+ res←('videos' req.QueryParams)##.Paginate ⍳≢rows
  res.data←##.Table2JSON CACHE.videos.fields⍪CACHE.videos.values[rows[res.data];]
